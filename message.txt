@@ -1,0 +1,263 @@
+✅ Product Specification: “LofiMaker SaaS”
+1. Product Overview
+
+LofiMaker is a cloud-based SaaS tool that allows users to transform any YouTube video (≤200MB when downloaded) into a lofi-styled music video by:
+
+Pasting a YouTube link
+
+Uploading a custom image
+
+Automatically generating a lofi audio + static-image video
+
+Optionally posting the generated video directly to the user’s connected YouTube channel
+
+The platform requires account registration and ensures users are 18+ before they may link YouTube channels.
+
+✔️ 2. Core Features
+2.1 Input & Video Import
+
+User Flow
+
+User pastes a YouTube video link.
+
+System fetches metadata:
+
+Title
+
+Description
+(Both fields become editable.)
+
+Technical Requirements
+
+Use YouTube API (or yt-dlp backend) to fetch:
+
+Title
+
+Description
+
+Available audio streams
+
+Validate video size ≤200MB when downloaded.
+
+Trigger file download server-side.
+
+2.2 Image Upload
+
+User Flow
+
+User uploads one image (JPG/PNG/WebP).
+
+Image becomes the static visual for the final lofi video.
+
+Technical Requirements
+
+Max image size: 10MB
+
+Automatic aspect ratio correction:
+
+Fill / blur-fill background for short edges
+
+Stored in user-specific cloud storage bucket.
+
+2.3 Lofi Audio Conversion Engine
+
+Input: downloaded audio file
+Output: lofi-processed audio track
+
+Processing Steps
+
+Extract audio from video (FFmpeg)
+
+Apply lofi effects:
+
+Low-pass filter
+
+Soft compression
+
+Vinyl crackle overlay (optional toggle)
+
+Slight slowdown (e.g., 5–10%)
+
+Reverb / warmth filter
+
+Render a combined static-image + audio MP4 video file.
+
+Ensure output meets YouTube upload guidelines.
+
+Tools
+
+FFmpeg for all media processing
+
+Optional ML/AI-based sound enhancement later
+
+2.4 Auto Upload to User’s YouTube Channel
+
+Prerequisite: User must authenticate via YouTube OAuth2.
+
+System Behavior
+
+Upload finished lofi video file to user’s channel.
+
+Use edited Title + Description fields.
+
+Pre-fill tags:
+
+lofi, relax, study, chill, etc. (editable)
+
+Set visibility (public/unlisted/private based on user selection)
+
+Technical Requirements
+
+Use YouTube Data API v3
+
+Store refresh token securely in encrypted storage
+
+Validate that user is 18+ (checkbox + legal confirmation)
+
+2.5 User Account System
+
+Requirements
+
+Email/password registration
+
+OAuth optional (Google Login)
+
+Age verification (18+) using:
+
+Checkbox
+
+Metadata timestamp
+
+Language & legal compliance note
+
+User Dashboard
+
+Upload history
+
+Job status (Processing / Completed / Failed)
+
+Connected channel status
+
+Settings (API permissions, deletion, etc.)
+
+✔️ 3. Additional Capabilities
+3.1 Supported Video Constraints
+
+Download size cap: 200MB
+
+Automatic rejection with message if larger
+
+Automatic detection of copyright issues:
+
+Warn user (not block)
+
+3.2 Job Processing & Queue
+
+Use background workers:
+
+Preferably Redis + BullMQ or Cloud Tasks
+
+Each “Lofi Generation” job includes:
+
+Fetch metadata
+
+Download audio
+
+Convert
+
+Store final video
+
+Upload to YouTube (if user enabled)
+
+Status updates pushed via WebSockets or polling.
+
+✔️ 4. UI / UX Requirements
+🎨 4.1 Design Philosophy
+
+Simpler than Canva.
+
+“A 5-year-old can use it” → Extremely minimalistic.
+
+Large step-by-step layout:
+
+Paste YouTube Link
+
+Edit Title & Description
+
+Upload Image
+
+Generate Lofi
+
+Auto Upload (optional toggle)
+
+4.2 UI Elements
+
+Drag-and-drop link box
+
+Auto-filled title & description fields
+
+Image preview
+
+Lofi audio preview (15 seconds)
+
+Progress bars:
+
+Downloading
+
+Converting
+
+Uploading
+
+4.3 Error UX
+
+Clear messages:
+
+“Video too long or too large.”
+
+“Image file type unsupported.”
+
+“YouTube authentication required.”
+
+✔️ 5. Backend Architecture
+Services
+Component	Technology Recommendation
+Frontend	Next.js / React
+Backend API	Node.js (NestJS or Express)
+Media Processing	FFmpeg on GPU/CPU worker nodes
+Auth	Firebase Auth / Custom JWT
+Storage	Google Cloud Storage
+DB	Firestore / PostgreSQL
+Queue	Redis + BullMQ
+Deployment	Google Cloud Run or Kubernetes
+✔️ 6. Security & Compliance
+Must Have
+
+Users must accept an 18+ confirmation
+
+Store OAuth tokens encrypted
+
+GDPR-compliant data deletion
+
+Secure file handling (temporary buckets auto-delete after 48h)
+
+✔️ 7. Monetization (Suggested)
+
+Free tier: 3 conversions/month
+
+Pro tier: Unlimited conversions + Auto-upload
+
+Enterprise: Batch processing / API access
+
+Not required now but planned for scalability.
+
+✔️ 8. Developer Deliverables
+
+Full API documentation
+
+Frontend UI prototype
+
+End-to-end testing pipeline (Jest + Cypress)
+
+Deployment setup (Terraform optional)
+
+Monitoring: Cloud Logging + Sentry

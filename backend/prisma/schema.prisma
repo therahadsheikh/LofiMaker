@@ -1,0 +1,165 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                     String    @id @default(uuid())
+  email                  String    @unique
+  password               String // Hashed
+  isVerified             Boolean   @default(false) // 18+ check
+  emailVerified          Boolean   @default(false)
+  role                   String    @default("FREE_USER") // SUPER_ADMIN | ADMIN | SUBSCRIBED_USER | AGENCY_USER | PRO_PLUS_USER | FREE_USER
+  isLifetime             Boolean   @default(false)
+  subscriptionExpiresAt  DateTime?
+  discountCode           String?
+  verificationCode       String?
+  verificationCodeExpiry DateTime?
+  googleId               String?
+  youtubeToken           String?   // Encrypted refresh token
+  createdAt              DateTime  @default(now())
+  jobs                   Job[]
+  batches                Batch[]
+  marketingPopups        MarketingPopup[] @relation("UserPopups")
+  notifications          Notification[]
+  followedChannels       FollowedChannel[]
+  thumbnailTemplates     ThumbnailTemplate[]
+  affiliate              Affiliate?
+  referredBy             String?    // Affiliate referral code that referred this user
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String   @default("INFO") // INFO | SUCCESS | WARNING | ERROR
+  isRead    Boolean  @default(false)
+  link      String?  // Optional link to redirect user (e.g. /dashboard/affiliate)
+  createdAt DateTime @default(now())
+}
+
+model MarketingPopup {
+  id        String   @id @default(uuid())
+  title     String
+  message   String
+  type      String   @default("BANNER") // BANNER | MODAL
+  isActive  Boolean  @default(true)
+  targetAll Boolean  @default(false)
+  userId    String?
+  user      User?    @relation("UserPopups", fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Job {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  youtubeUrl    String
+  title         String
+  description   String?
+  imageUrl      String?   // Path to uploaded image
+  status        String    @default("PENDING") // PENDING, DOWNLOADING, PROCESSING, UPLOADING, COMPLETED, FAILED
+  progress      Int       @default(0)
+  autoUpload    Boolean   @default(false)
+  outputUrl     String?   // Path to generated video
+  batchId       String?
+  batchIndex    Int?
+  batch         Batch?    @relation(fields: [batchId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  errorMessage  String?
+}
+
+model Batch {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  sourceUrl   String
+  sourceType  String   // YOUTUBE_PLAYLIST | SPOTIFY_TRACK | SPOTIFY_PLAYLIST
+  title       String   @default("")
+  imageUrl    String?
+  autoUpload  Boolean  @default(false)
+  totalTracks Int      @default(0)
+  status      String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | PARTIALLY_FAILED | FAILED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  jobs        Job[]
+}
+
+model PricingTier {
+  id          String   @id @default(uuid())
+  name        String   // e.g. "Starter", "Pro", "Business"
+  price       Float    // Dollar amount (e.g. 19.00)
+  interval    String   @default("MONTHLY") // MONTHLY | LIFETIME | ONE_TIME
+  features    String   @default("") // JSON array of feature strings
+  jobLimit    Int      @default(-1) // -1 for unlimited
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GlobalSetting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String
+}
+
+model FollowedChannel {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  channelUrl      String   // YouTube channel/handle URL
+  channelId       String   // Extracted YouTube channel ID
+  channelName     String   @default("")
+  thumbnailUrl    String?  // Channel avatar
+  templateId      String?  // User's chosen thumbnail template
+  template        ThumbnailTemplate? @relation(fields: [templateId], references: [id])
+  autoUpload      Boolean  @default(true)
+  isActive        Boolean  @default(true)
+  lastCheckedAt   DateTime @default(now())
+  lastVideoId     String?  // Most recent video ID seen (to detect new uploads)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ThumbnailTemplate {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  name        String   @default("Default")
+  imagePath   String   // Path to the base image template
+  createdAt   DateTime @default(now())
+  channels    FollowedChannel[]
+}
+
+model Affiliate {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  referralCode    String   @unique // Unique referral code (e.g. "abc123")
+  status          String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  totalClicks     Int      @default(0)
+  totalSignups    Int      @default(0)
+  totalEarnings   Float    @default(0)
+  paidOut         Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  referrals       Referral[]
+}
+
+model Referral {
+  id            String   @id @default(uuid())
+  affiliateId   String
+  affiliate     Affiliate @relation(fields: [affiliateId], references: [id])
+  referredEmail String   // Email of the referred user
+  status        String   @default("SIGNED_UP") // SIGNED_UP | CONVERTED | PAID_OUT
+  commission    Float    @default(0)
+  createdAt     DateTime @default(now())
+}

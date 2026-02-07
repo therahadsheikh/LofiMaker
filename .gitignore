@@ -1,0 +1,47 @@
+# Node modules
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+frontend/.env.local
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+
+# Backend build output
+backend/dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+frontend/nul
+
+# Databases
+backend/prisma/*.db
+backend/prisma/*.db-journal
+
+# Temporary files and uploads
+backend/temp/
+backend/uploads/
+
+# Binaries (Usually too large for Git)
+backend/yt-dlp.exe
+backend/ffmpeg-master-latest-win64-gpl/
+
+# IDE files
+.claude/
+.vscode/
+.idea/
